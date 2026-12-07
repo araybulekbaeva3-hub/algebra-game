@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Білімді ұста! — Бірмүшелерді көбейту және бөлу</title>
+<style>
+:root{--gold:#f4c542;--white:#f4fff9}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 35%,#08745a 0%,#034b3c 48%,#002e27 100%);color:var(--white);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px}
+.wrap{max-width:1100px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#002f28d9;border:1px solid #176a54;border-radius:18px;padding:15px 20px;box-shadow:0 8px 25px #001e1a55}
+.brand{display:flex;align-items:center;gap:13px}.logo{width:48px;height:48px;border-radius:13px;background:var(--gold);color:#064536;display:grid;place-items:center;font-size:25px;font-weight:900}
+h1{font-size:22px;margin:0;color:var(--gold);letter-spacing:.4px}.sub{font-size:13px;color:#b8e4ce;margin-top:2px}
+.stats{display:flex;gap:10px;flex-wrap:wrap}.pill{background:#075443;border:1px solid #16765b;border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px}.pill b{color:var(--gold);font-size:17px}
+main{margin-top:26px}.question-box{max-width:900px;margin:0 auto 14px;background:#075746;border:2px solid #b69a35;border-radius:17px;padding:22px;text-align:center;box-shadow:0 8px 25px #001f1a66}
+.kicker{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:2px}.question{font-size:clamp(21px,3vw,30px);font-weight:850;line-height:1.4;margin:12px 0 0}
+.dropzone{max-width:900px;margin:0 auto 22px;min-height:94px;border:2px dashed #d3bd51;border-radius:16px;background:#0b634b99;display:grid;place-items:center;text-align:center;padding:18px;color:#f5d75b;font-weight:800;letter-spacing:1px}
+.dropzone small{display:block;color:#a8d9c0;font-weight:500;letter-spacing:0;margin-top:6px}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;background:#003c32a8;border:1px solid #135d49;border-radius:18px;padding:20px}
+.answer{min-height:78px;border:1px solid #9e8b35;background:linear-gradient(145deg,#185b49,#104536);border-radius:15px;display:flex;align-items:center;gap:14px;padding:14px;color:white;font-size:19px;font-weight:750;cursor:grab;box-shadow:0 5px 12px #001e1a55;transition:.18s}
+.answer:hover{transform:translateY(-2px);border-color:var(--gold);background:#216b53}.letter{flex:0 0 42px;height:42px;border-radius:12px;background:var(--gold);color:#064334;display:grid;place-items:center;font-weight:950;font-size:19px}
+.answer:active{cursor:grabbing}.bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:17px;color:#a9d9c2;font-size:13px}
+button{border:0;border-radius:12px;padding:12px 19px;font-size:15px;font-weight:800;cursor:pointer;background:var(--gold);color:#073d30}
+button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:#17644e;color:white;border:1px solid #4c9c78}
+.feedback{text-align:center;min-height:30px;margin-top:14px;font-weight:800;font-size:17px}.good{color:#a8f0bd}.bad{color:#ffd17b}
+.start-screen,.end-screen{max-width:760px;margin:50px auto;text-align:center;background:#064c3d;border:1px solid #318064;border-radius:20px;padding:35px 24px;box-shadow:0 12px 35px #001e1a66}
+.start-screen h2,.end-screen h2{color:var(--gold);font-size:30px;margin:0 0 12px}.start-screen p,.end-screen p{color:#c4e9d4;line-height:1.7}
+.hidden{display:none!important}.progress{height:8px;background:#164f40;border-radius:10px;overflow:hidden;margin:14px 0 0}.bar{height:100%;width:0;background:var(--gold);transition:width .3s}
+@media(max-width:650px){body{padding:10px}.answers{grid-template-columns:1fr;padding:12px}.question-box{padding:17px}.answer{min-height:65px}.pill{padding:8px 10px}}
+
+.camera-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:900px;margin:0 auto 14px;padding:12px 15px;background:#063f34;border:1px solid #24745a;border-radius:14px}
+.camera-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.camera-status{font-size:13px;color:#b8e4ce}
+.camera-preview{width:150px;height:105px;object-fit:cover;transform:scaleX(-1);border-radius:10px;border:1px solid #b69a35;background:#002e27;display:none}
+#handCursor{position:fixed;left:0;top:0;width:25px;height:25px;border:3px solid #ffe36b;border-radius:50%;background:#f4c54266;box-shadow:0 0 0 5px #f4c54233;z-index:9999;pointer-events:none;display:none;transform:translate(-50%,-50%)}
+#handCursor.pinch{background:#ff8d4d99;border-color:#ffb17d;transform:translate(-50%,-50%) scale(1.25)}
+@media(max-width:600px){.camera-preview{width:110px;height:80px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="brand"><div class="logo">x²</div><div><h1>БІЛІМДІ ҰСТА!</h1><div class="sub">Алгебра • Бірмүшелерді көбейту және бөлу</div></div></div>
+ <div class="stats"><div class="pill">📚 Сұрақ <b id="counter">0 / 23</b></div><div class="pill">🏆 Ұпай: <b id="score">0</b></div><div class="pill">⏱️ Уақыт: <b id="timer">00:00</b></div></div>
+</header>
+<div id="start" class="start-screen">
+ <h2>Алгебра әлеміне қош келдің!</h2>
+ <p><b>Тақырып: Бірмүшелерді көбейту және бөлу</b><br>23 сұраққа жауап беріп, біліміңді сына! Дұрыс жауапты бас немесе карточканы жоғарыдағы алаңға сүйреп апар. Әр дұрыс жауапқа 1 ұпай беріледі.</p>
+ <button onclick="startGame()">Ойынды бастау</button>
+</div>
+<main id="game" class="hidden">
+ <section class="camera-tools" aria-label="Басқару тәсілі">
+  <div><strong>🖱️ Басқару:</strong> тышқанмен сүйреу немесе <strong>✋ қолмен басқару</strong><div class="camera-status" id="cameraStatus">Камера қосылмаған. Қолмен басқаруды бастау үшін камераны қосыңыз.</div></div>
+  <div class="camera-actions"><button type="button" id="cameraBtn" class="secondary">📷 Камераны қосу</button><button type="button" id="cameraOffBtn" class="secondary" disabled>Камераны өшіру</button><video id="cameraVideo" class="camera-preview" autoplay playsinline muted></video></div>
+ </section>
+ <div class="question-box"><div class="kicker">ӨРНЕКТІ ЕСЕПТЕП, ДҰРЫС ЖАУАПТЫ ТАҢДА</div><div class="question" id="question"></div><div class="progress"><div class="bar" id="bar"></div></div></div>
+ <div class="dropzone" id="dropzone">ЖАУАПТЫ ОСЫНДА ӘКЕЛІҢІЗ<small>Карточканы сүйреп апарыңыз немесе бір рет басыңыз</small></div>
+ <div class="answers" id="answers"></div>
+ <div class="feedback" id="feedback" aria-live="polite"></div>
+ <div class="bottom"><span>💡 Әр дұрыс жауапқа — 1 ұпай</span><button class="secondary" id="next" onclick="nextQuestion()" disabled>Келесі сұрақ →</button></div>
+</main>
+<div id="end" class="end-screen hidden">
+ <h2>Ойын аяқталды! 🎉</h2><p id="result"></p><button onclick="startGame()">Қайта ойнау</button>
+</div>
+</div>
+<script>
+const questions=[
+ {q:"3x · 4x өрнегінің мәнін ықшамда.",a:["12x²","7x²","12x","12x³"],c:0},
+ {q:"2a · 5a² өрнегін көбейт.",a:["10a²","10a³","7a³","10a"],c:1},
+ {q:"(-3m) · 2m² көбейтіндісін тап.",a:["-6m³","6m³","-5m²","-6m²"],c:0},
+ {q:"4x² · (-2x³) нәтижесі қандай?",a:["8x⁵","-8x⁶","-8x⁵","-6x⁵"],c:2},
+ {q:"(-5a²) · (-3a) көбейтіндісін тап.",a:["-15a³","15a³","15a²","-8a³"],c:1},
+ {q:"2ab · 3a²b² өрнегін ықшамда.",a:["6a³b³","5a³b²","6a²b³","6a³b²"],c:0},
+ {q:"(-2xy) · 4x²y³ нәтижесі қандай?",a:["-8x³y⁴","8x³y⁴","-6x²y³","-8x²y⁴"],c:0},
+ {q:"0,5a · 6a² көбейтіндісін тап.",a:["3a²","6,5a³","3a³","3a"],c:2},
+ {q:"(-1/2)x² · 8x көбейтіндісі неге тең?",a:["-4x³","4x³","-8x²","-4x²"],c:0},
+ {q:"3a²b · (-2ab³) өрнегін ықшамда.",a:["-6a³b⁴","6a³b⁴","-5a²b³","-6a²b⁴"],c:0},
+ {q:"12x³ : 3x өрнегін бөл.",a:["4x³","4x²","9x²","4x⁴"],c:1},
+ {q:"15a⁴ : 5a² бөліндісін тап.",a:["3a²","10a²","3a⁶","3a"],c:0},
+ {q:"(-18m⁵) : 6m² нәтижесі қандай?",a:["3m³","-3m⁷","-3m³","-12m³"],c:2},
+ {q:"(-20x⁴) : (-4x) бөліндісін тап.",a:["-5x³","5x³","5x⁴","16x³"],c:1},
+ {q:"24a³b² : 6ab өрнегін ықшамда.",a:["4a²b","4a²b²","18a²b","4ab"],c:0},
+ {q:"(-30x⁵y³) : 5x²y нәтижесі қандай?",a:["-6x³y²","6x³y²","-6x⁷y⁴","-25x³y²"],c:0},
+ {q:"0,8a³ : 0,2a бөліндісін тап.",a:["4a²","0,6a²","4a⁴","4a"],c:0},
+ {q:"(6x² · 2x³) өрнегін ықшамда.",a:["8x⁵","12x⁵","12x⁶","8x⁶"],c:1},
+ {q:"(16a⁵ : 4a²) · 2a өрнегінің мәнін тап.",a:["8a⁴","8a⁵","4a⁴","8a⁸"],c:0},
+ {q:"(-3x²) · (2x) : 3x өрнегін ықшамда.",a:["-2x²","-2x³","2x²","-6x²"],c:0},
+ {q:"Бірмүшелерді көбейткенде бірдей айнымалылардың дәреже көрсеткіштері қалай өзгереді?",a:["Азайтылады","Қосылады","Көбейтіледі","Өзгермейді"],c:1},
+ {q:"Бірмүшелерді бөлгенде бірдей айнымалылардың дәреже көрсеткіштері қалай өзгереді?",a:["Қосылады","Көбейтіледі","Азайтылады","Бөлінеді"],c:2},
+ {q:"7a²b · 2ab³ өрнегінің коэффициенті мен дәрежелері қандай?",a:["14a³b⁴","9a³b⁴","14a²b³","14a³b³"],c:0}
+];
+let order=[],idx=0,score=0,locked=false,seconds=0,tick=null;
+const $=id=>document.getElementById(id);
+function shuffle(arr){return arr.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);}
+function startGame(){clearInterval(tick);order=shuffle([...questions]);idx=0;score=0;seconds=0;$('score').textContent=score;$('timer').textContent='00:00';$('start').classList.add('hidden');$('end').classList.add('hidden');$('game').classList.remove('hidden');tick=setInterval(()=>{seconds++;$('timer').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')},1000);render();}
+function render(){locked=false;$('feedback').textContent='';$('feedback').className='feedback';$('next').disabled=true;$('next').textContent=idx===order.length-1?'Нәтижені көру':'Келесі сұрақ →';$('counter').textContent=(idx+1)+' / '+order.length;$('bar').style.width=(idx/order.length*100)+'%';const item=order[idx];$('question').textContent=item.q;$('dropzone').innerHTML='ЖАУАПТЫ ОСЫНДА ӘКЕЛІҢІЗ<small>Карточканы сүйреп апарыңыз немесе бір рет басыңыз</small>';const options=shuffle(item.a.map((text,i)=>({text,correct:i===item.c})));$('answers').innerHTML='';options.forEach((o,i)=>{const card=document.createElement('div');card.className='answer';card.draggable=true;card.innerHTML='<span class="letter">'+String.fromCharCode(65+i)+'</span><span>'+o.text+'</span>';card.addEventListener('click',()=>choose(o));card.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',String(i));});card.dataset.correct=o.correct?'1':'0';$('answers').appendChild(card);});}
+$('dropzone').addEventListener('dragover',e=>{e.preventDefault();$('dropzone').style.background='#18765a';});$('dropzone').addEventListener('dragleave',()=>{$('dropzone').style.background='';});$('dropzone').addEventListener('drop',e=>{e.preventDefault();$('dropzone').style.background='';const i=Number(e.dataTransfer.getData('text/plain'));const card=$('answers').children[i];if(card)choose({text:card.querySelector('span:last-child').textContent,correct:card.dataset.correct==='1'});});
+function choose(option){if(locked)return;locked=true;if(option.correct){score++;$('score').textContent=score;$('feedback').textContent='Дұрыс жауап! Жарайсың! ✓';$('feedback').classList.add('good');}else{$('feedback').textContent='Дұрыс емес. Дұрыс жауап: '+order[idx].a[order[idx].c];$('feedback').classList.add('bad');}[...$('answers').children].forEach(el=>{el.style.pointerEvents='none';if(el.dataset.correct==='1')el.style.borderColor='#8de6a7';});$('dropzone').innerHTML=option.correct?'ДҰРЫС ЖАУАП! ✓':'ЖАУАП ҚАБЫЛДАНДЫ';$('next').disabled=false;}
+function nextQuestion(){if(!locked)return;idx++;if(idx<order.length)render();else finish();}
+function finish(){clearInterval(tick);$('game').classList.add('hidden');$('end').classList.remove('hidden');$('bar').style.width='100%';let message=score===23?'Керемет! Бірмүшелер тақырыбын өте жақсы меңгергенсің!':score>=18?'Өте жақсы нәтиже! Білімің мықты!':score>=12?'Жақсы! Тағы біраз жаттығу пайдалы болады.':'Қайталап оқып, тағы бір рет байқап көр!';$('result').innerHTML='Сен <b style="color:#f4c542">'+score+' / 23</b> ұпай жинадың.<br>'+message+'<br>Жұмсалған уақыт: '+$('timer').textContent;}
+
+// Қосымша: камера арқылы қол қимылымен басқару (MediaPipe Hands)
+let handStream=null,handTask=null,handRAF=0,lastVideoTime=-1;
+let pinching=false,pinchStart=null,pinchStartAt=0;
+const cameraBtn=$('cameraBtn'),cameraOffBtn=$('cameraOffBtn'),cameraVideo=$('cameraVideo');
+const handCursor=$('handCursor');
+function cameraMessage(t){$('cameraStatus').textContent=t;}
+async function enableCamera(){
+ if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+  cameraMessage('Бұл браузер камераға рұқсат бермейді. HTTPS сайтта немесе localhost арқылы ашып көріңіз.');return;
+ }
+ cameraBtn.disabled=true;cameraMessage('Камера жүктеліп жатыр…');
+ try{
+  const vision=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');
+  const fileset=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+  handTask=await vision.HandLandmarker.createFromOptions(fileset,{
+   baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:'GPU'},
+   runningMode:'VIDEO',numHands:1
+  });
+  handStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
+  cameraVideo.srcObject=handStream;cameraVideo.style.display='block';await cameraVideo.play();
+  cameraBtn.disabled=true;cameraOffBtn.disabled=false;
+  cameraMessage('Қолды камераға көрсетіңіз. Сұқ саусақпен карточканы нұсқап, бас бармақпен түйістіріңіз.');
+  handLoop();
+ }catch(err){
+  cameraBtn.disabled=false;
+  cameraMessage(err && err.name==='NotAllowedError'?'Камераға рұқсат берілмеді. Браузер баптауынан рұқсат беріңіз.':'Камера іске қосылмады. Интернетті тексеріп, HTTPS арқылы ашыңыз.');
+  stopCamera(false);
+ }
+}
+function stopCamera(resetButton=true){
+ if(handRAF)cancelAnimationFrame(handRAF);handRAF=0;
+ if(handStream)handStream.getTracks().forEach(t=>t.stop());handStream=null;
+ if(handTask){handTask.close();handTask=null;}
+ cameraVideo.srcObject=null;cameraVideo.style.display='none';handCursor.style.display='none';
+ pinching=false;pinchStart=null;
+ cameraOffBtn.disabled=true;if(resetButton)cameraBtn.disabled=false;
+ if(resetButton)cameraMessage('Камера өшірілді. Тышқанмен ойнауды жалғастыра аласыз.');
+}
+function handLoop(){
+ if(!handTask||!handStream)return;
+ if(cameraVideo.currentTime!==lastVideoTime && cameraVideo.readyState>=2){
+  lastVideoTime=cameraVideo.currentTime;
+  const result=handTask.detectForVideo(cameraVideo,performance.now());
+  if(result.landmarks&&result.landmarks.length){
+   const lm=result.landmarks[0],x=(1-lm[8].x)*window.innerWidth,y=lm[8].y*window.innerHeight;
+   const pinch=Math.hypot(lm[4].x-lm[8].x,lm[4].y-lm[8].y)<0.055;
+   handCursor.style.display='block';handCursor.style.left=x+'px';handCursor.style.top=y+'px';handCursor.classList.toggle('pinch',pinch);
+   handleHandGesture(x,y,pinch);
+   cameraMessage('Қол анықталды ✓ Сұқ саусақты қозғаңыз, бас бармақпен түйістіріп таңдаңыз.');
+  }else{
+   handCursor.style.display='none';pinching=false;pinchStart=null;
+   cameraMessage('Қол көрінбей тұр. Алақаныңызды камераға қаратып ұстаңыз.');
+  }
+ }
+ handRAF=requestAnimationFrame(handLoop);
+}
+function handleHandGesture(x,y,pinch){
+ if(pinch&&!pinching){
+  pinching=true;pinchStartAt=performance.now();
+  const el=document.elementFromPoint(x,y);
+  const card=el&&el.closest?el.closest('.answer'):null;
+  pinchStart=card?{correct:card.dataset.correct==='1',text:card.querySelector('span:last-child').textContent,x,y}:null;
+ }
+ if(!pinch&&pinching){
+  const el=document.elementFromPoint(x,y),drop=el&&el.closest?el.closest('#dropzone'):null;
+  const moved=pinchStart&&Math.hypot(x-pinchStart.x,y-pinchStart.y)>35;
+  if(pinchStart&&(!moved||drop))choose(pinchStart);
+  else if(pinchStart&&moved&&!drop)cameraMessage('Карточканы жауап алаңына апарып, саусақтарыңызды ажыратыңыз.');
+  pinching=false;pinchStart=null;
+ }
+}
+cameraBtn.addEventListener('click',enableCamera);
+cameraOffBtn.addEventListener('click',()=>stopCamera(true));
+</script>
+<div id="handCursor" aria-hidden="true"></div>\n</body>
+</html>
